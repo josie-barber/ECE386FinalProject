@@ -8,7 +8,9 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from src import backtest, data, features, models
+pd.set_option("display.width", 200)
+
+from src import backtest, data, features, lstm, models
 
 RESULTS = Path(__file__).resolve().parent / "results"
 
@@ -27,6 +29,12 @@ def main():
     X, Y = features.build_dataset(macro, prices, data.FRED_SERIES, etfs, args.pub_lag)
     print(f"{len(X)} months, {X.shape[1]} features, {len(etfs)} sectors "
           f"({X.index[0]:%Y-%m} to {X.index[-1]:%Y-%m})")
+
+    RESULTS.mkdir(exist_ok=True)
+
+    # training curve for one LSTM fit on the first 10 years (the first walk-forward window)
+    curve_model = models.LSTMRegressor().fit(X.iloc[:120], Y.iloc[:120])
+    lstm.plot_curves(curve_model, RESULTS / "lstm_training_curve.png")
 
     preds = {name: backtest.walk_forward(X, Y, m) for name, m in models.get_models().items()}
 
@@ -48,7 +56,6 @@ def main():
     stats = pd.DataFrame({n: backtest.strategy_stats(r) for n, r in strategies.items()}).T
     print("\nStrategy backtest\n", stats.round(3))
 
-    RESULTS.mkdir(exist_ok=True)
     metrics.to_csv(RESULTS / "prediction_metrics.csv")
     stats.to_csv(RESULTS / "strategy_stats.csv")
     ax = pd.DataFrame(strategies).add(1).cumprod().plot(figsize=(9, 5), logy=True)

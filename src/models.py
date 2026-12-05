@@ -10,6 +10,8 @@ from sklearn.model_selection import TimeSeriesSplit
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
+from src.lstm import LSTMRegressor
+
 
 def get_models():
     return {
@@ -25,4 +27,6 @@ def get_models():
             max_depth=2, learning_rate=0.03, max_iter=150, l2_regularization=1.0,
             min_samples_leaf=20,
         ),
+        # LSTM over the last 12 months of macro data, all sectors at once
+        "lstm": LSTMRegressor(),
     }

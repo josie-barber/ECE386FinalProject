@@ -9,10 +9,15 @@ from sklearn.base import clone
 
 
 def walk_forward(X, Y, model, min_train=120, refit_every=12):
-    """Expanding-window predictions, one model per sector, refit every `refit_every` months."""
+    """Expanding-window predictions, refit every `refit_every` months.
+    One model per sector, unless the model predicts all sectors at once (multi_output)."""
     preds = pd.DataFrame(np.nan, index=Y.index, columns=Y.columns)
     for start in range(min_train, len(X), refit_every):
         train, test = X.index[:start], X.index[start:start + refit_every]
+        if getattr(model, "multi_output", False):
+            m = clone(model).fit(X.loc[train], Y.loc[train])
+            preds.loc[test] = m.predict(X.loc[test])
+            continue
         for etf in Y.columns:
             m = clone(model).fit(X.loc[train], Y.loc[train, etf])
             preds.loc[test, etf] = m.predict(X.loc[test])
