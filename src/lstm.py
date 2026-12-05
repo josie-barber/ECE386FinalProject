@@ -54,7 +54,7 @@ class LSTMRegressor(BaseEstimator):
         self.y_mean_, self.y_std_ = Y.mean(0), Y.std(0) + 1e-8
         Xs = (X - self.x_mean_) / self.x_std_
         Ys = (Y - self.y_mean_) / self.y_std_
-        self.history_X_ = Xs[-(self.seq_len - 1):]  # context needed to predict the next months
+        self.history_X_ = Xs[len(Xs) - (self.seq_len - 1):]  # context needed to predict the next months
 
         seqs = torch.tensor(make_sequences(Xs, self.seq_len))
         targets = torch.tensor(Ys[self.seq_len - 1:])

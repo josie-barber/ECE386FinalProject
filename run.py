@@ -38,6 +38,9 @@ def main():
 
     preds = {name: backtest.walk_forward(X, Y, m) for name, m in models.get_models().items()}
 
+    # ensemble: simple average of the three models' predicted returns
+    preds["ensemble"] = ((preds["ridge"] + preds["gbm"] + preds["lstm"]) / 3).dropna()
+
     # prediction quality
     metrics = pd.DataFrame({
         name: backtest.prediction_metrics(p, Y, preds["hist_mean"]) for name, p in preds.items()

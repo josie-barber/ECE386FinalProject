@@ -22,10 +22,11 @@ def make_stationary(macro, transforms):
     return pd.DataFrame(out)
 
 
-def build_dataset(macro, prices, transforms, etfs, pub_lag=1):
+def build_dataset(macro, prices, transforms, etfs, pub_lag=1, add_momentum=False):
     """
     Row t = decision made at the end of month t.
       X[t] = macro data for month t - pub_lag (macro numbers come out with a delay)
+             (+ optionally each sector's trailing 1m and 12m return, known at end of month t)
       Y[t] = sector returns during month t + 1
     Returns X, Y (aligned, no NaNs).
     """
@@ -41,6 +42,11 @@ def build_dataset(macro, prices, transforms, etfs, pub_lag=1):
 
     returns = prices[etfs].pct_change()
     target = returns.shift(-1)
+
+    if add_momentum:
+        # price data is known immediately, so no publication lag here
+        feats = feats.join(returns.add_suffix("_mom1"), how="outer")
+        feats = feats.join(prices[etfs].pct_change(12).add_suffix("_mom12"), how="outer")
 
     df = feats.join(target, how="inner").dropna()
     return df[feats.columns], df[etfs]
