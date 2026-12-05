@@ -60,6 +60,8 @@ def main():
     print("\nStrategy backtest\n", stats.round(3))
 
     metrics.to_csv(RESULTS / "prediction_metrics.csv")
+    for name, p in preds.items():
+        p.to_csv(RESULTS / f"preds_{name}.csv")  # used by analysis.py
     stats.to_csv(RESULTS / "strategy_stats.csv")
     ax = pd.DataFrame(strategies).add(1).cumprod().plot(figsize=(9, 5), logy=True)
     ax.set_title("Growth of $1 (walk-forward, out-of-sample)")
