@@ -21,7 +21,7 @@ All tables and figures are saved to `results/`. See [SETUP.md](SETUP.md) for det
 ## Video Links
 
 - [Demo video](videos/demo.mp4)
-- [Technical walkthrough](videos/walkthrough.mp4)
+- [Technical walkthrough](videos/CodeWalkthrough.mp4)
 
 ## Evaluation
 
