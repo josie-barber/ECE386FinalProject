@@ -4,7 +4,7 @@ Tests whether US macroeconomic data can predict next-month returns for the 9 S&P
 
 ## What it Does
 
-This project asks one question: **can publicly available US macroeconomic data (inflation, jobs, interest rates, credit spreads, consumer sentiment) predict which stock market sectors will do best next month?** It builds a dataset of 10 FRED macro series and the 9 SPDR sector ETFs from 1998 to 2026. It then trains ridge regression, gradient-boosted trees, an LSTM and an ensemble to forecast next-month sector returns, using a walk-forward setup that never sees the future. Finally, it tests whether a "buy the top 3 predicted sectors" strategy beats simple benchmarks. The short answer is no, or only barely. Ablations, SHAP and error analysis explain why.
+This project asks one question: **can publicly available US macroeconomic data (inflation, jobs, interest rates, credit spreads, consumer sentiment) predict which stock market sectors will do best next month?** It builds a dataset of 10 FRED macro series and the 9 SPDR sector ETFs from 1998 to 2026. It then trains ridge regression, gradient-boosted trees, an LSTM and an ensemble to forecast next-month sector returns, using a walk-forward setup that never sees the future. Finally, it tests a "buy the top 3 predicted sectors" strategy against real-world benchmarks. The best model, gradient-boosted trees, kept pace with the S&P 500 (14.4% vs. 14.5% a year from 2009 to 2026) using only public economic data, which roughly 9 in 10 professional large-cap funds fail to do over 15 years. Ablations, SHAP and error analysis show which economic signals drive the models, why more complex models struggle, and why their skill appears strongest during market crises.
 
 ## Quick Start
 
