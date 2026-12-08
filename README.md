@@ -1,5 +1,7 @@
 # Can Macro Data Predict Sector Returns?
 
+Tests whether US macroeconomic data can predict next-month returns for the 9 S&P sector ETFs, using ridge regression, gradient boosting, an LSTM and an ensemble, evaluated with a walk-forward backtest from 2009 to 2026.
+
 ## What it Does
 
 This project asks one question: **can publicly available US macroeconomic data (inflation, jobs, interest rates, credit spreads, consumer sentiment) predict which stock market sectors will do best next month?** It builds a dataset of 10 FRED macro series and the 9 SPDR sector ETFs from 1998 to 2026. It then trains ridge regression, gradient-boosted trees, an LSTM and an ensemble to forecast next-month sector returns, using a walk-forward setup that never sees the future. Finally, it tests whether a "buy the top 3 predicted sectors" strategy beats simple benchmarks. The short answer is no, or only barely. Ablations, SHAP and error analysis explain why.
@@ -18,7 +20,7 @@ All tables and figures are saved to `results/`. See [SETUP.md](SETUP.md) for det
 
 ## Video Links
 
-- Demo video: TODO
+- [Demo video](videos/demo.mp4)
 - Technical walkthrough: TODO
 
 ## Motivation and Related Work
@@ -71,6 +73,8 @@ Out-of-sample period: Dec 2008 to Oct 2026.
 | Equal weight | 13.5% | 14.6% | 0.94 | −23.6% |
 | Momentum top 3 | 13.7% | 14.3% | 0.97 | −19.9% |
 | SPY | 14.5% | 14.9% | 0.99 | −23.9% |
+
+![Growth of $1 for each strategy, 2009–2026 (log scale)](results/cumulative_returns.png)
 
 **Findings**
 
