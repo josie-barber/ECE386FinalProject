@@ -11,9 +11,9 @@ This project asks one question: **can publicly available US macroeconomic data (
 ```bash
 conda create -n macro python=3.11 -y && conda activate macro
 pip install -r requirements.txt
-python run.py --download   # download data, train all models, backtest
-python ablation.py         # design-choice comparisons (~4 min)
-python analysis.py         # SHAP + error analysis (run after run.py)
+python -m src.run --download   # download data, train all models, backtest
+python -m src.ablation         # design-choice comparisons (~4 min)
+python -m src.analysis         # SHAP + error analysis (run after src.run)
 ```
 
 All tables and figures are saved to `results/`. See [SETUP.md](SETUP.md) for details.
@@ -22,31 +22,6 @@ All tables and figures are saved to `results/`. See [SETUP.md](SETUP.md) for det
 
 - [Demo video](videos/demo.mp4)
 - Technical walkthrough: TODO
-
-## Motivation and Related Work
-
-Return predictability from macro variables is a long-running question in finance. Welch & Goyal (2008) showed that most macro predictors of the overall market fail out of sample. Gu, Kelly & Xiu (2020) found that machine learning models, especially neural networks and trees, can find small but real predictability in individual stock returns. This project takes their approach (compare linear, tree and neural models out of sample against a historical-mean benchmark, using the out-of-sample R² from Campbell & Thompson, 2008) and applies it at the sector level, using only macro data.
-
-## Approach
-
-**Data (`src/data.py`).** 10 monthly FRED series plus the term spread (10y − 3m) and credit spread (Baa − 10y) as derived features. Monthly prices come from Yahoo Finance for XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY and SPY, covering Dec 1998 to Oct 2026 (333 months).
-
-**Avoiding look-ahead bias (`src/features.py`).** Macro data is published weeks after the month ends, so features for month *t* use macro data from month *t − 1*. Growth series (CPI, payrolls, industrial production, M2) become log changes, and rates become first differences. The current, unfinished month is dropped.
-
-**Walk-forward evaluation (`src/backtest.py`).** Models train on an expanding window, with at least 10 years of data, and are refit every 12 months. They always predict months they have never seen. Scaling and hyperparameter selection (RidgeCV with time-ordered CV, LSTM early stopping) happen inside each training window.
-
-**Models (`src/models.py`, `src/lstm.py`).**
-| Model | Why |
-|---|---|
-| Historical mean | Standard baseline in the return-prediction literature |
-| Ridge | Linear and heavily regularized, so the natural first model with this little data |
-| Gradient boosting | Captures nonlinear effects and interactions between macro variables |
-| LSTM | Reads the last 12 months of macro data as a sequence and predicts all 9 sectors at once |
-| Ensemble | Average of ridge, GBM and LSTM, to reduce variance |
-
-The LSTM uses dropout, LayerNorm, AdamW weight decay, gradient clipping, ReduceLROnPlateau and early stopping on a time-ordered validation split, because roughly 100–300 training sequences is very little for a neural network.
-
-**Strategy.** Each month, hold the 3 sectors with the highest predicted return, equally weighted. The benchmarks are equal-weight across all 9 sectors, a 12-month momentum top-3 rule, and SPY.
 
 ## Evaluation
 
@@ -90,6 +65,31 @@ Out-of-sample period: Dec 2008 to Oct 2026.
   - In those same 19 stress months, the nonlinear models ranked sectors well (rank IC +0.15 to +0.24) while ridge did not. That's a small sample, but it suggests macro data matters most for relative sector performance in crises.
   - Energy is the hardest sector to predict and consumer staples is the easiest. Each sector's error closely tracks its volatility.
 
+## Motivation and Related Work
+
+Return predictability from macro variables is a long-running question in finance. Welch & Goyal (2008) showed that most macro predictors of the overall market fail out of sample. Gu, Kelly & Xiu (2020) found that machine learning models, especially neural networks and trees, can find small but real predictability in individual stock returns. This project takes their approach (compare linear, tree and neural models out of sample against a historical-mean benchmark, using the out-of-sample R² from Campbell & Thompson, 2008) and applies it at the sector level, using only macro data.
+
+## Approach
+
+**Data (`src/data.py`).** 10 monthly FRED series plus the term spread (10y − 3m) and credit spread (Baa − 10y) as derived features. Monthly prices come from Yahoo Finance for XLB, XLE, XLF, XLI, XLK, XLP, XLU, XLV, XLY and SPY, covering Dec 1998 to Oct 2026 (333 months).
+
+**Avoiding look-ahead bias (`src/features.py`).** Macro data is published weeks after the month ends, so features for month *t* use macro data from month *t − 1*. Growth series (CPI, payrolls, industrial production, M2) become log changes, and rates become first differences. The current, unfinished month is dropped.
+
+**Walk-forward evaluation (`src/backtest.py`).** Models train on an expanding window, with at least 10 years of data, and are refit every 12 months. They always predict months they have never seen. Scaling and hyperparameter selection (RidgeCV with time-ordered CV, LSTM early stopping) happen inside each training window.
+
+**Models (`src/models.py`, `src/lstm.py`).**
+| Model | Why |
+|---|---|
+| Historical mean | Standard baseline in the return-prediction literature |
+| Ridge | Linear and heavily regularized, so the natural first model with this little data |
+| Gradient boosting | Captures nonlinear effects and interactions between macro variables |
+| LSTM | Reads the last 12 months of macro data as a sequence and predicts all 9 sectors at once |
+| Ensemble | Average of ridge, GBM and LSTM, to reduce variance |
+
+The LSTM uses dropout, LayerNorm, AdamW weight decay, gradient clipping, ReduceLROnPlateau and early stopping on a time-ordered validation split, because roughly 100–300 training sequences is very little for a neural network.
+
+**Strategy.** Each month, hold the 3 sectors with the highest predicted return, equally weighted. The benchmarks are equal-weight across all 9 sectors, a 12-month momentum top-3 rule, and SPY.
+
 ## Code Layout
 
 ```
@@ -98,13 +98,14 @@ src/features.py   stationarity transforms, publication lag, target alignment
 src/models.py     model definitions (baseline, ridge, GBM, LSTM)
 src/lstm.py       PyTorch LSTM wrapped as an sklearn-style estimator
 src/backtest.py   walk-forward loop, metrics, top-k strategy
-run.py            main experiment
-ablation.py       ablation study
-analysis.py       SHAP + error analysis
+src/run.py        main experiment
+src/ablation.py   ablation study
+src/analysis.py   SHAP + error analysis
 ```
 
 ## References
 
 - Campbell, J. Y., & Thompson, S. B. (2008). Predicting excess stock returns out of sample: Can anything beat the historical average? *Review of Financial Studies*, 21(4).
 - Gu, S., Kelly, B., & Xiu, D. (2020). Empirical asset pricing via machine learning. *Review of Financial Studies*, 33(5).
+- S&P Dow Jones Indices. SPIVA U.S. Scorecard, year-end 2024.
 - Welch, I., & Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. *Review of Financial Studies*, 21(4).

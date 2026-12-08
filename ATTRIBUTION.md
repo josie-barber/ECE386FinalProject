@@ -20,5 +20,5 @@ The evaluation design (out-of-sample R² vs. the historical mean, comparing line
 
 **What I tested, debugged or changed:**
 - Found and fixed the partial-month issue: Yahoo includes the current, unfinished month, which would put a partial-month return in the last data point. I added code in `download_etfs` to drop it.
-- Fixed truncated result tables in `run.py` with a pandas display setting.
+- Fixed truncated result tables in `src/run.py` with a pandas display setting.
 - An LSTM bug came up during the ablation study: with a 1-month window, `Xs[-0:]` returned the whole array instead of nothing, so predictions had the wrong shape. It was fixed in `src/lstm.py` by indexing from `len(Xs) - (seq_len - 1)`.

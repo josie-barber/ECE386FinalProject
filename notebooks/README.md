@@ -1,2 +1,2 @@
 # Notebooks
-This project uses scripts instead of notebooks: `run.py`, `ablation.py` and `analysis.py`.
+This project uses scripts instead of notebooks: `src/run.py`, `src/ablation.py` and `src/analysis.py`.

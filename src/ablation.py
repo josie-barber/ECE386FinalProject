@@ -13,7 +13,7 @@ from src import backtest, data, features, models
 from src.lstm import LSTMRegressor
 
 pd.set_option("display.width", 200)
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 
 
 def evaluate(X, Y, model):

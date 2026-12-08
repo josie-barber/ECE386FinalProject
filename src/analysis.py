@@ -1,4 +1,4 @@
-# Interpretability + error analysis. Run after run.py (it reads the saved predictions).
+# Interpretability + error analysis. Run after src/run.py (it reads the saved predictions).
 #   1. SHAP values for gradient boosting and standardized ridge coefficients:
 #      which macro variables drive each sector's prediction?
 #   2. Error analysis: how prediction quality changes over time, in stress periods
@@ -16,7 +16,7 @@ from sklearn.base import clone
 from src import data, features, models
 
 pd.set_option("display.width", 200)
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 
 # market stress periods inside the test window (GFC tail, COVID crash, 2022 rate-hike selloff)
 STRESS = [("2008-12-01", "2009-06-01"), ("2020-02-01", "2020-04-01"), ("2022-01-01", "2022-10-01")]

@@ -18,22 +18,22 @@ Tested on macOS with Python 3.11. Everything runs on a laptop CPU in a few minut
 
 3. **Download the data and run the main experiment** (~2 min)
    ```bash
-   python run.py --download
+   python -m src.run --download
    ```
    This downloads FRED macro data and Yahoo Finance ETF prices into `data/`. Later runs can skip `--download`.
 
 4. **Run the ablation study** (~4 min)
    ```bash
-   python ablation.py
+   python -m src.ablation
    ```
 
 5. **Run SHAP and error analysis** (needs step 3 first)
    ```bash
-   python analysis.py
+   python -m src.analysis
    ```
 
 All outputs go to `results/`.
 
 **Troubleshooting**
-- If a download fails, rerun `python run.py --download`. FRED and Yahoo occasionally time out.
+- If a download fails, rerun `python -m src.run --download`. FRED and Yahoo occasionally time out.
 - Run the scripts from the terminal with the `macro` environment active, not with VS Code's Run button, which may use a different Python.

@@ -12,7 +12,7 @@ pd.set_option("display.width", 200)
 
 from src import backtest, data, features, lstm, models
 
-RESULTS = Path(__file__).resolve().parent / "results"
+RESULTS = Path(__file__).resolve().parent.parent / "results"
 
 
 def main():
