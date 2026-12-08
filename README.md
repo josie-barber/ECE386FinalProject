@@ -21,7 +21,7 @@ All tables and figures are saved to `results/`. See [SETUP.md](SETUP.md) for det
 ## Video Links
 
 - [Demo video](videos/demo.mp4)
-- Technical walkthrough: TODO
+- [Technical walkthrough](videos/walkthrough.mp4)
 
 ## Evaluation
 
@@ -93,14 +93,21 @@ The LSTM uses dropout, LayerNorm, AdamW weight decay, gradient clipping, ReduceL
 ## Code Layout
 
 ```
-src/data.py       download + load FRED and Yahoo Finance data
-src/features.py   stationarity transforms, publication lag, target alignment
-src/models.py     model definitions (baseline, ridge, GBM, LSTM)
-src/lstm.py       PyTorch LSTM wrapped as an sklearn-style estimator
-src/backtest.py   walk-forward loop, metrics, top-k strategy
-src/run.py        main experiment
-src/ablation.py   ablation study
-src/analysis.py   SHAP + error analysis
+src/                 all source code
+  data.py            download + load FRED and Yahoo Finance data
+  features.py        stationarity transforms, publication lag, target alignment
+  models.py          model definitions (baseline, ridge, GBM, LSTM)
+  lstm.py            PyTorch LSTM wrapped as an sklearn-style estimator
+  backtest.py        walk-forward loop, metrics, top-k strategy
+  run.py             main experiment
+  ablation.py        ablation study
+  analysis.py        SHAP + error analysis
+data/                downloaded data (created by src.run --download)
+models/              notes on model definitions (models are retrained each window, no saved weights)
+notebooks/           not used (all analysis is in scripts)
+results/             output tables and figures
+videos/              demo and technical walkthrough videos
+docs/                additional documentation
 ```
 
 ## References
